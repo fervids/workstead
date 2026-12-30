@@ -1,0 +1,6 @@
+# Downloaded third-party art: usable locally, not redistributable
+assets/raw/
+# Local art skins (see docs/SKINS.md)
+skins/
+node_modules/
+.env

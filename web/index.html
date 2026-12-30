@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workstead — where your agents get to work</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='5' width='2' height='1' fill='%23f0a030'/%3E%3Crect x='3' y='1' width='6' height='1' fill='%23f0a030'/%3E%3Crect x='1' y='2' width='10' height='2' fill='%23f0a030'/%3E%3Crect x='2' y='4' width='8' height='7' fill='%23f4ead6'/%3E%3Crect x='3' y='6' width='2' height='2' fill='%231c1714'/%3E%3Crect x='7' y='6' width='2' height='2' fill='%231c1714'/%3E%3Crect x='5' y='8' width='2' height='3' fill='%235fbf4f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar" aria-label="Projects and team">
+      <header class="brand">
+        <svg class="brand-mark" viewBox="0 0 12 12" width="30" height="30" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="5" y="0" width="2" height="1" fill="#f0a030"/>
+          <rect x="3" y="1" width="6" height="1" fill="#f0a030"/>
+          <rect x="1" y="2" width="10" height="2" fill="#f0a030"/>
+          <rect x="2" y="4" width="8" height="7" fill="#f4ead6"/>
+          <rect x="3" y="6" width="2" height="2" fill="#1c1714"/>
+          <rect x="7" y="6" width="2" height="2" fill="#1c1714"/>
+          <rect x="5" y="8" width="2" height="3" fill="#5fbf4f"/>
+        </svg>
+        <h1>Workstead</h1>
+        <span id="conn" class="conn" data-state="connecting">connecting…</span>
+      </header>
+
+      <section class="side-box" aria-labelledby="projects-title">
+        <div class="side-head"><h2 id="projects-title">Projects</h2><button id="project-add" class="btn small" type="button">+ Add</button></div>
+        <ul id="project-list" class="project-list"></ul>
+        <button id="project-hidden-toggle" class="hidden-toggle" type="button" aria-expanded="false" aria-controls="project-hidden" hidden></button>
+        <ul id="project-hidden" class="project-list" hidden></ul>
+        <div id="project-menu" class="project-menu" popover role="group"></div>
+        <label class="switch"><input id="project-follow" type="checkbox" role="switch"> Follow the activity</label>
+        <p id="project-note" class="ask-note" role="alert"></p>
+      </section>
+
+      <section class="side-box side-team" aria-labelledby="roster-title">
+        <div class="side-head"><h2 id="roster-title">Team</h2><span id="roster-count" class="side-count"></span></div>
+        <ul id="roster-list" class="roster-list"></ul>
+        <div id="bench" hidden>
+          <h3 class="bench-title">At home</h3>
+          <ul id="bench-list" class="roster-list"></ul>
+        </div>
+        <p id="roster-note" class="ask-note" role="alert"></p>
+      </section>
+
+      <label id="look-label" class="look" hidden>Look <select id="look"></select></label>
+    </aside>
+
+    <main class="stage">
+      <div class="toolbar">
+        <h2 id="summary" class="summary"></h2>
+        <button id="hire" class="btn primary" type="button">+ Hire</button>
+        <button id="arrange" class="btn" type="button" aria-pressed="false">Move desks</button>
+        <button id="team-open" class="btn" type="button" disabled>Ask the team</button>
+        <button id="usage-open" class="btn" type="button" hidden>Usage</button>
+      </div>
+      <p id="arrange-note" class="arrange-note" role="status" hidden></p>
+      <section class="office" aria-label="Office floor">
+        <div id="desks" class="floor">
+          <canvas id="room" class="room" aria-hidden="true"></canvas>
+          <p class="loading" id="loading">Opening the office…</p>
+        </div>
+        <p id="announce" class="sr-only" role="status"></p>
+      </section>
+        <section class="feed" aria-labelledby="feed-title">
+          <div class="feed-head">
+            <h2 id="feed-title">Activity</h2>
+            <p id="feed-away" class="feed-away" hidden></p>
+            <label class="look">Show <select id="feed-who"><option value="">everyone</option></select></label>
+          </div>
+          <ol id="feed-list" class="feed-list" tabindex="0" aria-labelledby="feed-title"></ol>
+          <p id="feed-empty" class="feed-empty">Nothing has happened since the office opened.</p>
+        </section>
+    </main>
+
+    <aside id="panel" class="panel" data-empty="true" aria-label="Needs you and chat">
+    <section id="queue" class="queue" aria-labelledby="queue-title" hidden>
+      <h2 id="queue-title" class="queue-title" role="status"></h2>
+      <ul id="queue-list" class="queue-list"></ul>
+      <div id="queue-auto" class="queue-auto" hidden>
+        <p id="queue-auto-text"></p>
+        <button id="queue-auto-hide" class="btn small ghost" type="button">Dismiss</button>
+      </div>
+    </section>
+
+      <div class="panel-empty" id="panel-empty">
+        <h2>Pick someone to talk to</h2>
+        <p>Click a character or a name. You get the same conversation OpenCode is running.</p>
+        <p>Drag a character to another desk to move them. Click a free desk to hire someone.</p>
+        <ul class="legend">
+          <li><span class="dot" data-state="busy"></span> working</li>
+          <li><span class="dot" data-state="waiting"></span> needs you</li>
+          <li><span class="dot" data-state="error"></span> error</li>
+          <li><span class="dot" data-state="idle"></span> idle, breaks are just for fun</li>
+        </ul>
+      </div>
+      <section id="team" class="team" aria-labelledby="team-title" hidden>
+        <div class="team-head">
+          <h2 id="team-title">You asked the team</h2>
+          <button id="team-copy" class="btn small" type="button">Copy all</button>
+          <button id="team-close" class="btn small ghost" type="button" aria-label="Close the team's answers">✕</button>
+        </div>
+        <p id="team-question" class="team-question"></p>
+        <div id="team-answers" class="team-answers"></div>
+      </section>
+        <div class="panel-chat" id="panel-chat" hidden>
+          <button id="team-back" class="team-back" type="button" hidden>Back to the team's answers</button>
+          <header class="chat-head">
+            <canvas id="chat-portrait" class="portrait" aria-hidden="true"></canvas>
+            <div class="chat-who">
+              <h2 id="chat-name"></h2>
+              <p id="chat-role"></p>
+            </div>
+            <button id="btn-edit" class="btn small ghost" type="button">Edit</button>
+            <button id="btn-stop" class="btn small ghost" type="button" disabled title="Interrupt the current run">Stop</button>
+            <button id="btn-close" class="btn small ghost" type="button" aria-label="Close chat">✕</button>
+          </header>
+          <div id="chat-conversations" class="chat-conversations" hidden>
+            <select id="conversation" aria-label="Conversation"></select>
+            <button id="conversation-new" class="btn small" type="button">New</button>
+          </div>
+          <div id="chat-usage" class="chat-usage" hidden>
+            <span id="chat-usage-text"></span>
+            <button id="chat-compact" class="btn small" type="button">Summarize it</button>
+          </div>
+          <div id="chat-helpers" class="chat-helpers" hidden></div>
+          <ul id="chat-handoffs" class="chat-handoffs" aria-label="Handoffs" hidden></ul>
+          <div id="helper-bar" class="helper-bar" hidden>
+            <button id="helper-back" class="btn small" type="button"></button>
+            <span id="helper-name"></span>
+          </div>
+          <div id="chat-ask" class="asks" hidden></div>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="composer" class="composer" autocomplete="off">
+            <textarea id="chat-input" rows="2" placeholder="Message…" aria-label="Message"></textarea>
+            <button class="btn primary" type="submit" id="btn-send">Send</button>
+          </form>
+          <p id="chat-note" class="chat-note" role="status"></p>
+        </div>
+    </aside>
+
+    <dialog id="employee" class="handoff employee" aria-labelledby="employee-title">
+      <form id="employee-form" method="dialog">
+        <h2 id="employee-title">Hire someone</h2>
+        <fieldset id="employee-source" class="handoff-targets">
+          <legend class="sr-only">Where do they come from?</legend>
+          <label><input type="radio" name="source" value="new" checked> Someone new</label>
+          <label><input type="radio" name="source" value="agent"> An agent I already have</label>
+        </fieldset>
+        <div class="employee-grid">
+          <div class="employee-face">
+            <canvas id="employee-portrait" class="portrait" aria-hidden="true"></canvas>
+            <button id="employee-shuffle" class="btn small" type="button">Shuffle look</button>
+          </div>
+          <div id="employee-look" class="employee-look"></div>
+          <div class="employee-fields">
+            <div id="employee-jobs-box"><p class="field-label">Start from a job</p><div id="employee-jobs" class="chips"></div></div>
+            <label id="employee-agent-box" class="ask-field"><span>Agent</span><select id="employee-agent"></select></label>
+            <div class="field-pair">
+              <div class="ask-field"><label for="employee-name">Name</label><span class="with-button"><input id="employee-name" type="text" maxlength="24" required><button id="employee-random" class="btn small" type="button" aria-label="Another random name">Random</button></span></div>
+              <label class="ask-field"><span>Job</span><input id="employee-role" type="text" maxlength="28" required></label>
+            </div>
+            <div class="written">
+              <button id="employee-write" class="btn small" type="button">Generate instructions</button>
+              <span id="employee-write-note" role="status">Type a job, and these are written for you.</span>
+            </div>
+            <label class="ask-field"><span>Specialization</span><input id="employee-blurb" type="text" maxlength="140"></label>
+            <label id="employee-text-box" class="ask-field"><span>Instructions</span><textarea id="employee-text" rows="5" maxlength="8000"></textarea><small id="employee-text-note"></small></label>
+            <label class="ask-field"><span>Model</span><select id="employee-model"></select><small id="employee-model-note"></small></label>
+          </div>
+        </div>
+        <p id="employee-error" class="ask-note" role="alert"></p>
+        <div class="ask-actions">
+          <button id="employee-save" class="btn primary" type="submit">Hire</button>
+          <button id="employee-cancel" class="btn" type="button">Cancel</button>
+          <span class="spacer"></span>
+          <button id="employee-home" class="btn ghost" type="button">Send home</button>
+          <button id="employee-remove" class="btn danger" type="button">Remove for good</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="project-dialog" class="handoff" aria-labelledby="project-dialog-title">
+      <form id="project-form" method="dialog">
+        <h2 id="project-dialog-title">Add a project</h2>
+        <div class="ask-field"><label for="project-path">Folder</label><span class="with-button"><input id="project-path" type="text" spellcheck="false" autocomplete="off" required><button id="project-open" class="btn small" type="button">Open</button></span></div>
+        <div>
+          <p class="field-label" id="folder-label">Or pick it here. Folders with a git repository are marked.</p>
+          <ul id="folder-list" class="folder-list" aria-labelledby="folder-label"></ul>
+        </div>
+        <p id="project-error" class="ask-note" role="alert"></p>
+        <div class="ask-actions">
+          <button id="project-save" class="btn primary" type="submit">Add this folder</button>
+          <button id="project-cancel" class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="team-dialog" class="handoff" aria-labelledby="team-dialog-title">
+      <form id="team-form" method="dialog">
+        <h2 id="team-dialog-title">Ask the team</h2>
+        <label for="team-text">Everyone you pick gets this same message. They do not see each other's answers.</label>
+        <textarea id="team-text" rows="6"></textarea>
+        <fieldset>
+          <legend>Who should answer?</legend>
+          <div id="team-targets" class="handoff-targets"></div>
+        </fieldset>
+        <label class="team-continue"><input id="team-continue" type="checkbox"> Continue their current conversations, so they remember what you talked about</label>
+        <p id="team-busy" class="team-busy" hidden></p>
+        <p id="team-note" class="ask-note" role="alert"></p>
+        <div class="ask-actions">
+          <button id="team-send" class="btn primary" type="submit">Ask</button>
+          <button id="team-cancel" class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="usage" class="handoff usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">Usage in this project</h2>
+      <div class="usage-scroll">
+        <table>
+          <thead><tr><th scope="col">Name</th><th scope="col">Conversations</th><th scope="col">Tokens</th><th scope="col">Cost</th><th scope="col">Current conversation</th></tr></thead>
+          <tbody id="usage-rows"></tbody>
+          <tfoot id="usage-total"></tfoot>
+        </table>
+      </div>
+      <p class="usage-note">Counts every conversation OpenCode has listed for this project, helpers included. Tokens leave out text the provider had cached. Cost is what OpenCode reports, which can be $0 on a subscription.</p>
+      <form method="dialog" class="ask-actions"><button class="btn" type="submit">Close</button></form>
+    </dialog>
+
+    <dialog id="handoff" class="handoff" aria-labelledby="handoff-title">
+      <form id="handoff-form" method="dialog">
+        <h2 id="handoff-title">Send this to a specialist</h2>
+        <fieldset>
+          <legend>Who should get it?</legend>
+          <div id="handoff-targets" class="handoff-targets"></div>
+        </fieldset>
+        <label for="handoff-text">Exactly what they will receive. Say what you want done at the top.</label>
+        <textarea id="handoff-text" rows="12"></textarea>
+        <fieldset id="handoff-when" hidden>
+          <legend id="handoff-when-title"></legend>
+          <label><input type="radio" name="delivery" value="queue" checked> After the current work</label>
+          <label><input type="radio" name="delivery" value="steer"> Now, at the next step of the current work</label>
+        </fieldset>
+        <p id="handoff-note" class="ask-note" role="alert"></p>
+        <div class="ask-actions">
+          <button id="handoff-send" class="btn primary" type="submit">Send</button>
+          <button id="handoff-cancel" class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

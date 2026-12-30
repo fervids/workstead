@@ -1,0 +1,45 @@
+{
+  "name": "workstead",
+  "version": "0.4.0",
+  "description": "A pixel office for OpenCode: watch, chat with and direct your AI agents from one room.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "ai-agents",
+    "coding-agents",
+    "pixel-art",
+    "virtual-office",
+    "dashboard"
+  ],
+  "license": "MIT",
+  "author": "fervids (https://github.com/fervids)",
+  "homepage": "https://github.com/fervids/workstead#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fervids/workstead.git"
+  },
+  "bugs": "https://github.com/fervids/workstead/issues",
+  "type": "module",
+  "exports": {
+    ".": "./src/plugin.ts"
+  },
+  "files": [
+    "src",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node scripts/mock.ts",
+    "skin:studio08": "node scripts/import-studio08.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.7.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
