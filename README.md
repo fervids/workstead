@@ -13,11 +13,31 @@ Workstead is a plugin for [OpenCode](https://opencode.ai) that puts your AI agen
 
 You need **OpenCode 2.7**. Workstead was built and tested with 2.7.0 and does not support OpenCode 1.x.
 
+### Let OpenCode install it
+
+Paste this into OpenCode:
+
+```text
+Install the Workstead plugin for me (https://github.com/fervids/workstead) and give me the link to open it.
+
+1. Run `opencode --version`. If it is older than 2.7, stop and tell me to update OpenCode first. If the command is not found, skip this step.
+2. Run `opencode plugin add github:fervids/workstead`. If the command is not found, add "github:fervids/workstead" to the "plugins" list in my global OpenCode config, which is opencode.json or opencode.jsonc in ~/.config/opencode. Create opencode.json if neither exists. Keep everything else in the file as it is.
+3. Wait 10 seconds, then request http://127.0.0.1:4780/api/state. Workstead is running if the answer is JSON with a "staff" list.
+4. If another program answers on port 4780, change the plugin entry to { "package": "github:fervids/workstead", "options": { "port": 4790 } } and check port 4790 the same way.
+5. Do not restart or stop OpenCode yourself, because that would end this conversation. If Workstead is still not running, tell me to restart OpenCode and then open the link.
+
+Finish with the link on a line of its own: http://127.0.0.1:4780, or with the other port if you changed it.
+```
+
+### Install it yourself
+
 ```bash
 opencode plugin add github:fervids/workstead
 ```
 
-Restart OpenCode, open a project in it, and go to **<http://127.0.0.1:4780>**.
+Open a project in OpenCode and go to **<http://127.0.0.1:4780>**. If the page does not open, restart OpenCode.
+
+### First steps
 
 A new office has one person in it: **Nora**, your lead developer. Click her and type. Then press **+ Hire** to build the rest of your team.
 
